@@ -3,842 +3,822 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARENA - Multiplayer FPS</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARENA 1.1 - Multiplayer FPS</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#080c14;color:white;font-family:Arial,sans-serif}
 button,input{font:inherit}
-#menu{
-position:fixed;inset:0;z-index:10;display:flex;
-align-items:center;justify-content:center;
-background:radial-gradient(circle at center,#192b43,#080c14 75%);
-}
-.panel{
-width:min(440px,92vw);padding:35px;
-background:#101b2b;border:1px solid #344d68;
-border-radius:14px;box-shadow:0 20px 80px #0009;
-text-align:center;
-}
-h1{font-size:48px;letter-spacing:8px;margin:0 0 5px;color:#54d9ff}
-.subtitle{color:#91a9c1;margin-bottom:30px}
-button{
-border:0;padding:14px 20px;border-radius:7px;
-font-weight:bold;cursor:pointer;background:#39b9ed;color:#06111c;
-}
+button{border:0;padding:13px 19px;border-radius:7px;font-weight:bold;cursor:pointer;background:#39b9ed;color:#06111c}
 button:hover{filter:brightness(1.2)}
 button.secondary{background:#273c53;color:white}
-input{
-width:100%;padding:14px;margin:8px 0 14px;
-border:1px solid #3d5771;border-radius:7px;
-background:#091321;color:white;text-align:center;
-}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#192b43,#080c14 75%)}
+.panel{width:min(440px,92vw);padding:32px;background:#101b2b;border:1px solid #344d68;border-radius:14px;box-shadow:0 20px 80px #0009;text-align:center}
+h1{font-size:48px;letter-spacing:8px;margin:0 0 5px;color:#54d9ff}
+.subtitle{color:#91a9c1;margin-bottom:28px}
 .menuButtons{display:grid;gap:12px}
+input{width:100%;padding:14px;margin:8px 0 14px;border:1px solid #3d5771;border-radius:7px;background:#091321;color:white;text-align:center}
 #roomInfo{display:none;margin:20px 0;padding:15px;background:#091321;border-radius:8px}
 #roomCode{font-size:27px;color:#58e4ff;letter-spacing:3px;font-weight:bold}
 #status{font-size:13px;color:#a8c0d8;margin-top:15px;min-height:18px}
 #game{position:fixed;inset:0;display:none}
 canvas{display:block}
 #hud{position:absolute;inset:0;pointer-events:none}
-#crosshair{
-position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-font-size:27px;color:white;text-shadow:0 0 8px #00cfff;
-}
-#health{
-position:absolute;left:25px;bottom:25px;
-font-size:20px;font-weight:bold;color:#65f3b2;
-text-shadow:0 2px 5px black;
-}
-#score{
-position:absolute;right:25px;top:25px;
-background:#081421cc;padding:14px;border-radius:8px;
-min-width:180px;font-size:14px;
-}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:27px;color:white;text-shadow:0 0 8px #00cfff}
+#health{position:absolute;left:25px;bottom:25px;font-size:20px;font-weight:bold;color:#65f3b2;text-shadow:0 2px 5px black}
+#score{position:absolute;right:25px;top:25px;background:#081421dd;padding:14px;border-radius:8px;min-width:180px;font-size:14px}
 #score h3{margin:0 0 9px;color:#58dcff}
-#message{
-position:absolute;top:15%;width:100%;text-align:center;
-font-size:27px;font-weight:bold;text-shadow:0 2px 8px black;
-}
-#instructions{
-position:absolute;left:50%;bottom:25px;transform:translateX(-50%);
-font-size:12px;color:#c5d3df;background:#091321bb;
-padding:9px 14px;border-radius:6px;white-space:nowrap;
-}
-#exit{
-position:absolute;top:20px;left:20px;pointer-events:auto;
-padding:9px 13px;background:#263c50;color:white;
-}
+#message{position:absolute;top:15%;width:100%;text-align:center;font-size:27px;font-weight:bold;text-shadow:0 2px 8px black}
+#instructions{position:absolute;left:50%;bottom:25px;transform:translateX(-50%);font-size:12px;color:#c5d3df;background:#091321bb;padding:9px 14px;border-radius:6px;white-space:nowrap}
+#exit{position:absolute;top:20px;left:20px;pointer-events:auto;padding:9px 13px;background:#263c50;color:white}
 #players{color:#a7c3d9}
-@media(max-width:500px){
-.panel{padding:24px}
-h1{font-size:36px}
-#instructions{font-size:10px}
-}
+#version{position:fixed;bottom:10px;right:15px;color:#67839d;font-size:11px}
+@media(max-width:500px){.panel{padding:24px}h1{font-size:36px}#instructions{font-size:10px}}
 </style>
 </head>
-
 <body>
 
 <div id="menu">
-<div class="panel">
-<h1>ARENA</h1>
-<div class="subtitle">MULTIPLAYER COMBAT SIMULATOR</div>
-
-<div id="mainMenu" class="menuButtons">
-<button id="hostButton">HOST A GAME</button>
-<div style="color:#819bb5;margin:7px">— OR JOIN A FRIEND —</div>
-<input id="joinCode" placeholder="ENTER ROOM CODE" maxlength="30">
-<button id="joinButton" class="secondary">JOIN GAME</button>
-</div>
-
-<div id="roomInfo">
-<div style="color:#91a9c1;font-size:12px">YOUR ROOM CODE</div>
-<div id="roomCode">--------</div>
-<button id="copyButton" class="secondary" style="margin-top:12px">COPY CODE</button>
-<div style="margin-top:15px;color:#9db5c9">Waiting for players...</div>
-<div id="players">Players: 1</div>
-<button id="startButton" style="margin-top:20px;width:100%">ENTER ARENA</button>
-</div>
-
-<div id="status">Ready to connect.</div>
-</div>
+ <div class="panel">
+  <h1>ARENA</h1>
+  <div class="subtitle">MULTIPLAYER COMBAT SIMULATOR · 1.1</div>
+  <div id="mainMenu" class="menuButtons">
+   <button id="hostButton">HOST A GAME</button>
+   <div style="color:#819bb5;margin:7px">— OR JOIN A FRIEND —</div>
+   <input id="joinCode" placeholder="ENTER ROOM CODE" maxlength="30">
+   <button id="joinButton" class="secondary">JOIN GAME</button>
+  </div>
+  <div id="roomInfo">
+   <div style="color:#91a9c1;font-size:12px">YOUR ROOM CODE</div>
+   <div id="roomCode">--------</div>
+   <button id="copyButton" class="secondary" style="margin-top:12px">COPY CODE</button>
+   <div style="margin-top:15px;color:#9db5c9">Waiting for players...</div>
+   <div id="players">Players: 1</div>
+   <button id="startButton" style="margin-top:20px;width:100%">ENTER ARENA</button>
+  </div>
+  <div id="status">Ready to connect.</div>
+ </div>
 </div>
 
 <div id="game">
-<div id="hud">
-<button id="exit">EXIT</button>
-<div id="crosshair">+</div>
-<div id="health">HEALTH: 100</div>
-<div id="score">
-<h3>LEADERBOARD</h3>
-<div id="scoreList">Waiting for players...</div>
+ <div id="hud">
+  <button id="exit">EXIT</button>
+  <div id="crosshair">+</div>
+  <div id="health">HEALTH: 100</div>
+  <div id="score">
+   <h3>LEADERBOARD</h3>
+   <div id="scoreList">Waiting for players...</div>
+  </div>
+  <div id="message">CLICK TO PLAY</div>
+  <div id="instructions">WASD: MOVE | SPACE: JUMP | MOUSE: AIM | CLICK: SHOOT | ESC: PAUSE</div>
+ </div>
 </div>
-<div id="message">CLICK TO PLAY</div>
-<div id="instructions">WASD: MOVE | SPACE: JUMP | MOUSE: AIM | CLICK: SHOOT | ESC: PAUSE</div>
-</div>
-</div>
+<div id="version">ARENA BUILD 1.1</div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-// ============================================
-// ARENA - CONFIGURATION
-// ============================================
+// ==========================================
+// CONFIGURATION
+// ==========================================
 
-const ARENA_SIZE = 45;
-const MOVE_SPEED = 8;
-const JUMP_SPEED = 8;
-const GRAVITY = 22;
-const MAX_HEALTH = 100;
-const FIRE_DELAY = 250;
+const SIZE=45;
+const SPEED=8;
+const JUMP=8.5;
+const GRAVITY=23;
+const PLAYER_RADIUS=.38;
+const PLAYER_HEIGHT=1.8;
+const FIRE_DELAY=250;
+const SNAPSHOT_RATE=50;
 
-const $ = id => document.getElementById(id);
+let peer=null,isHost=false,gameStarted=false;
+let myId=null,connections=new Map(),players=new Map();
+let scene,camera,renderer,clock;
+let meshes=new Map(),colliders=[],tracers=[];
+let keys={},yaw=0,pitch=0,lastShot=0,lastNetwork=0;
+let snapshotTime=0;
 
-let peer = null;
-let isHost = false;
-let connected = false;
-let gameStarted = false;
-let myId = null;
-let myName = 'Player';
-let connections = new Map();
-let players = new Map();
-let keys = {};
-let yaw = 0;
-let pitch = 0;
-let lastShot = 0;
-let lastNetwork = 0;
-let localInput = {};
-let renderer, scene, camera, clock;
-let playerMeshes = new Map();
-let tracers = [];
-let arenaObjects = [];
-let menuVisible = true;
+// ==========================================
+// MENU / MULTIPLAYER
+// ==========================================
 
-// ============================================
-// MENU AND CONNECTIONS
-// ============================================
+const $=id=>document.getElementById(id);
+const setStatus=s=>$('status').textContent=s;
 
-function status(message){
-  $('status').textContent = message;
+function newPlayer(id,name){
+ return {
+  id,name,x:(Math.random()-.5)*12,y:0,z:(Math.random()-.5)*12,
+  vx:0,vy:0,vz:0,yaw:0,pitch:0,
+  health:100,score:0,kills:0,deaths:0,
+  grounded:true,input:null,
+  color:new THREE.Color().setHSL(Math.random(),.75,.58).getHex()
+ };
 }
 
-function generateRoom(){
-  return 'arena-' + Math.random().toString(36).slice(2,10);
-}
-
-$('hostButton').onclick = () => {
-  status('Creating room...');
-  isHost = true;
-
-  const roomId = generateRoom();
-  peer = new Peer(roomId);
-
-  peer.on('open', id => {
-    myId = id;
-    players.set(id, createPlayer(id,'Host'));
-    $('roomCode').textContent = id.replace('arena-','').toUpperCase();
-    $('roomInfo').style.display = 'block';
-    $('mainMenu').style.display = 'none';
-    status('Room created! Share your code.');
-    updatePlayerCount();
-  });
-
-  peer.on('connection', conn => {
-    connections.set(conn.peer,conn);
-
-    conn.on('open',()=>{
-      const id = conn.peer;
-      players.set(id,createPlayer(id,'Player'));
-      conn.send({type:'welcome',id:id});
-      broadcast({type:'roster',players:getRoster()});
-      updatePlayerCount();
-    });
-
-    conn.on('data',data=>handleHostMessage(conn.peer,data));
-    conn.on('close',()=>removePlayer(conn.peer));
-    conn.on('error',e=>console.error(e));
-  });
-
-  peer.on('error',e=>status('Connection error: '+e.type));
-};
-
-$('copyButton').onclick = async()=>{
-  const code = $('roomCode').textContent;
-  try{
-    await navigator.clipboard.writeText(code);
-    status('Room code copied!');
-  }catch{
-    status('Your room code is: '+code);
-  }
-};
-
-$('joinButton').onclick = () => {
-  const code = $('joinCode').value.trim().toLowerCase();
-  if(!code){status('Enter a room code first.');return;}
-
-  status('Connecting to host...');
-  isHost = false;
-  peer = new Peer();
-
-  peer.on('open',()=>{
-    const roomId = code.startsWith('arena-') ? code : 'arena-'+code;
-    const conn = peer.connect(roomId,{reliable:true});
-
-    conn.on('open',()=>{
-      connections.set('host',conn);
-      conn.on('data',handleClientMessage);
-      conn.on('close',()=>status('Disconnected from host.'));
-      conn.send({type:'join'});
-      status('Connected! Waiting for game data...');
-    });
-
-    conn.on('error',()=>status('Could not connect to that room.'));
-  });
-
-  peer.on('error',e=>status('Connection error: '+e.type));
-};
-
-$('startButton').onclick = () => {
-  if(!isHost)return;
-  startGame();
-};
-
-function createPlayer(id,name){
-  return {
-    id,name,
-    x:(Math.random()-.5)*12,
-    y:0,z:(Math.random()-.5)*12,
-    vx:0,vy:0,vz:0,
-    yaw:0,pitch:0,
-    health:MAX_HEALTH,
-    score:0,
-    kills:0,
-    deaths:0,
-    grounded:true,
-    color:new THREE.Color().setHSL(Math.random(),.75,.58).getHex()
-  };
-}
-
-function getRoster(){
-  return [...players.values()].map(p=>({
-    id:p.id,name:p.name,color:p.color,
-    score:p.score,kills:p.kills,deaths:p.deaths
-  }));
-}
-
-function updatePlayerCount(){
-  const count=players.size;
-  $('players').textContent='Players: '+count;
+function roster(){
+ return [...players.values()].map(p=>({
+  id:p.id,name:p.name,color:p.color,
+  score:p.score,kills:p.kills,deaths:p.deaths
+ }));
 }
 
 function broadcast(data){
-  for(const conn of connections.values()){
-    if(conn.open)conn.send(data);
-  }
+ for(const c of connections.values()){
+  if(c.open)c.send(data);
+ }
 }
 
+function updateCount(){
+ $('players').textContent='Players: '+players.size;
+}
+
+$('hostButton').onclick=()=>{
+ isHost=true;
+ setStatus('Creating room...');
+ const room='arena-'+Math.random().toString(36).slice(2,10);
+ peer=new Peer(room);
+
+ peer.on('open',id=>{
+  myId=id;
+  players.set(id,newPlayer(id,'Host'));
+  $('roomCode').textContent=id.slice(6).toUpperCase();
+  $('roomInfo').style.display='block';
+  $('mainMenu').style.display='none';
+  setStatus('Room created! Share your code.');
+  updateCount();
+ });
+
+ peer.on('connection',conn=>{
+  connections.set(conn.peer,conn);
+
+  conn.on('open',()=>{
+   const id=conn.peer;
+   players.set(id,newPlayer(id,'Player '+players.size));
+   conn.send({type:'welcome',id,players:roster()});
+   broadcast({type:'roster',players:roster()});
+   updateCount();
+  });
+
+  conn.on('data',data=>handleHostMessage(conn.peer,data));
+  conn.on('close',()=>removePlayer(conn.peer));
+  conn.on('error',console.error);
+ });
+
+ peer.on('error',e=>setStatus('Connection error: '+e.type));
+};
+
+$('copyButton').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('roomCode').textContent);
+  setStatus('Room code copied!');
+ }catch{setStatus('Room code: '+$('roomCode').textContent)}
+};
+
+$('joinButton').onclick=()=>{
+ let code=$('joinCode').value.trim().toLowerCase();
+ if(!code){setStatus('Enter a room code.');return}
+ if(!code.startsWith('arena-'))code='arena-'+code;
+
+ setStatus('Connecting...');
+ isHost=false;
+ peer=new Peer();
+
+ peer.on('open',()=>{
+  const conn=peer.connect(code,{reliable:true});
+  connections.set('host',conn);
+
+  conn.on('data',handleClientMessage);
+  conn.on('open',()=>setStatus('Connected! Waiting for game...'));
+  conn.on('close',()=>setStatus('Disconnected from host.'));
+  conn.on('error',()=>setStatus('Connection failed.'));
+ });
+
+ peer.on('error',e=>setStatus('Connection error: '+e.type));
+};
+
 function handleHostMessage(id,data){
-  const p=players.get(id);
-  if(!p)return;
+ const p=players.get(id);
+ if(!p)return;
 
-  if(data.type==='input'){
-    p.input=data.input;
-    p.yaw=data.yaw;
-    p.pitch=data.pitch;
-  }
+ if(data.type==='input'){
+  p.input=data.input;
+  p.yaw=data.yaw;
+  p.pitch=data.pitch;
+ }
 
-  if(data.type==='shoot'){
-    processShot(p,data.yaw,data.pitch);
-  }
+ if(data.type==='shoot')processShot(p,data.yaw,data.pitch);
 
-  if(data.type==='join'){
-    const conn=connections.get(id);
-    if(conn)conn.send({type:'welcome',id,players:getRoster()});
-  }
+ if(data.type==='join'){
+  connections.get(id)?.send({type:'welcome',id,players:roster()});
+ }
 }
 
 function handleClientMessage(data){
-  if(data.type==='welcome'){
-    myId=data.id;
-    if(data.players) {
-      $('status').textContent='Connected. '+data.players.length+' players.';
-    }
-    startGame();
-  }
+ if(data.type==='welcome'){
+  myId=data.id;
+  applyRoster(data.players||[]);
+  startGame();
+ }
 
-  if(data.type==='snapshot'){
-    if(!isHost)applySnapshot(data.players);
-  }
+ if(data.type==='snapshot'){
+  applySnapshot(data.players);
+ }
 
-  if(data.type==='roster'){
-    if(!isHost)applyRoster(data.players);
-  }
+ if(data.type==='roster'){
+  applyRoster(data.players);
+ }
 
-  if(data.type==='shot'){
-    if(!isHost)showTracer(data.origin,data.direction);
-  }
+ if(data.type==='shot'){
+  showTracer(data.origin,data.direction);
+ }
 
-  if(data.type==='notice'){
-    $('message').textContent=data.text;
-  }
+ if(data.type==='notice'){
+  $('message').textContent=data.text;
+ }
 }
 
 function removePlayer(id){
-  players.delete(id);
-  connections.delete(id);
-  removeMesh(id);
-  updatePlayerCount();
-  broadcast({type:'roster',players:getRoster()});
+ players.delete(id);
+ connections.delete(id);
+ removeMesh(id);
+ broadcast({type:'roster',players:roster()});
+ updateCount();
 }
 
-// ============================================
-// THREE.JS ARENA
-// ============================================
+$('startButton').onclick=()=>{if(isHost)startGame()};
 
 function startGame(){
-  if(gameStarted)return;
-  gameStarted=true;
-  $('menu').style.display='none';
-  $('game').style.display='block';
-  $('message').textContent='CLICK TO PLAY';
-
-  initialize3D();
-  clock=new THREE.Clock();
-  animate();
+ if(gameStarted)return;
+ gameStarted=true;
+ $('menu').style.display='none';
+ $('game').style.display='block';
+ init3D();
+ clock=new THREE.Clock();
+ animate();
 }
 
-function initialize3D(){
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x91b8d4);
-  scene.fog=new THREE.Fog(0x91b8d4,35,90);
+// ==========================================
+// 3D INITIALIZATION
+// ==========================================
 
-  camera=new THREE.PerspectiveCamera(
-    75,window.innerWidth/window.innerHeight,.1,150
-  );
+function init3D(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x91b8d4);
+ scene.fog=new THREE.Fog(0x91b8d4,38,90);
 
-  renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  $('game').prepend(renderer.domElement);
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);
 
-  const ambient=new THREE.HemisphereLight(0xffffff,0x42516a,2);
-  scene.add(ambient);
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ $('game').prepend(renderer.domElement);
 
-  const sun=new THREE.DirectionalLight(0xffffff,2.5);
-  sun.position.set(-15,30,10);
-  sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
-  scene.add(sun);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x42516a,2));
 
-  createArena();
+ const sun=new THREE.DirectionalLight(0xffffff,2.2);
+ sun.position.set(-15,30,10);
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);
+ scene.add(sun);
 
-  window.addEventListener('resize',()=>{
-    camera.aspect=innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth,innerHeight);
-  });
+ buildArena();
 
-  renderer.domElement.addEventListener('click',()=>{
-    if(gameStarted && !document.pointerLockElement){
-      renderer.domElement.requestPointerLock();
-    }
-  });
+ window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ });
 
-  document.addEventListener('pointerlockchange',()=>{
-    $('message').textContent=document.pointerLockElement?'':'CLICK TO PLAY';
-  });
+ renderer.domElement.addEventListener('click',()=>{
+  if(gameStarted&&!document.pointerLockElement)
+   renderer.domElement.requestPointerLock();
+ });
 
-  document.addEventListener('mousemove',e=>{
-    if(document.pointerLockElement!==renderer.domElement)return;
-    yaw-=e.movementX*.002;
-    pitch-=e.movementY*.002;
-    pitch=Math.max(-1.35,Math.min(1.35,pitch));
-  });
+ document.addEventListener('pointerlockchange',()=>{
+  $('message').textContent=document.pointerLockElement?'':'CLICK TO PLAY';
+ });
 
-  document.addEventListener('keydown',e=>{
-    keys[e.code]=true;
-    if(e.code==='Space')e.preventDefault();
-  });
+ document.addEventListener('mousemove',e=>{
+  if(document.pointerLockElement!==renderer.domElement)return;
+  yaw-=e.movementX*.002;
+  pitch-=e.movementY*.002;
+  pitch=Math.max(-1.35,Math.min(1.35,pitch));
+ });
 
-  document.addEventListener('keyup',e=>keys[e.code]=false);
+ document.addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(e.code==='Space')e.preventDefault();
+ });
 
-  document.addEventListener('mousedown',e=>{
-    if(e.button===0 && document.pointerLockElement===renderer.domElement){
-      shoot();
-    }
-  });
+ document.addEventListener('keyup',e=>keys[e.code]=false);
 
-  for(const p of players.values())createPlayerMesh(p);
+ document.addEventListener('mousedown',e=>{
+  if(e.button===0&&document.pointerLockElement===renderer.domElement)shoot();
+ });
+
+ for(const p of players.values())createPlayerMesh(p);
 }
 
-function createArena(){
-  const floorMat=new THREE.MeshStandardMaterial({
-    color:0x384b5e,roughness:.9
-  });
+// ==========================================
+// ARENA AND COLLISION BOXES
+// ==========================================
 
-  const floor=new THREE.Mesh(
-    new THREE.BoxGeometry(ARENA_SIZE,1,ARENA_SIZE),floorMat
-  );
-  floor.position.y=-.5;
-  floor.receiveShadow=true;
-  scene.add(floor);
+function addBlock(x,y,z,w,h,d,color=0x566f83){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({color,roughness:.75})
+ );
 
-  const grid=new THREE.GridHelper(ARENA_SIZE,45,0x65c5df,0x58748b);
-  grid.position.y=.02;
-  scene.add(grid);
+ mesh.position.set(x,y+h/2,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
 
-  function block(x,y,z,w,h,d,color=0x566f83){
-    const mesh=new THREE.Mesh(
-      new THREE.BoxGeometry(w,h,d),
-      new THREE.MeshStandardMaterial({color,roughness:.75})
-    );
-    mesh.position.set(x,y+h/2,z);
-    mesh.castShadow=true;
-    mesh.receiveShadow=true;
-    scene.add(mesh);
-    arenaObjects.push(mesh);
-    return mesh;
+ // Actual world-space collision dimensions.
+ colliders.push({
+  minX:x-w/2,maxX:x+w/2,
+  minY:y,maxY:y+h,
+  minZ:z-d/2,maxZ:z+d/2
+ });
+
+ return mesh;
+}
+
+function buildArena(){
+ const floor=new THREE.Mesh(
+  new THREE.BoxGeometry(SIZE,1,SIZE),
+  new THREE.MeshStandardMaterial({color:0x384b5e,roughness:.9})
+ );
+ floor.position.y=-.5;
+ floor.receiveShadow=true;
+ scene.add(floor);
+
+ const grid=new THREE.GridHelper(SIZE,45,0x65c5df,0x58748b);
+ grid.position.y=.02;
+ scene.add(grid);
+
+ // Outer walls.
+ addBlock(0,0,-22.5,45,7,1,0x263b52);
+ addBlock(0,0,22.5,45,7,1,0x263b52);
+ addBlock(-22.5,0,0,1,7,45,0x263b52);
+ addBlock(22.5,0,0,1,7,45,0x263b52);
+
+ // Central cover.
+ addBlock(0,0,0,6,4,6,0x277c9e);
+ addBlock(-10,0,-8,5,2.5,4);
+ addBlock(10,0,8,5,2.5,4);
+ addBlock(-11,0,10,4,3,4);
+ addBlock(11,0,-10,4,3,4);
+
+ // Elevated platforms.
+ addBlock(0,2,-13,9,1,5,0x23718e);
+ addBlock(0,2,13,9,1,5,0x23718e);
+ addBlock(-16,0,0,3,2,9);
+ addBlock(16,0,0,3,2,9);
+
+ // Pillars.
+ for(const x of [-18,18])
+  for(const z of [-18,18])
+   addBlock(x,0,z,2,5,2,0x2c9bb7);
+}
+
+// ==========================================
+// PLAYER COLLISION SYSTEM
+// ==========================================
+
+// Checks whether a player overlaps any solid block.
+function overlapsBlock(p,x,z,box){
+ const horizontal=
+  x+PLAYER_RADIUS>box.minX&&
+  x-PLAYER_RADIUS<box.maxX&&
+  z+PLAYER_RADIUS>box.minZ&&
+  z-PLAYER_RADIUS<box.maxZ;
+
+ const vertical=
+  p.y<box.maxY-.001&&
+  p.y+PLAYER_HEIGHT>box.minY+.001;
+
+ return horizontal&&vertical;
+}
+
+function blocked(p,x,z){
+ for(const box of colliders){
+  if(overlapsBlock(p,x,z,box))return true;
+ }
+ return false;
+}
+
+// Move along separate axes so players can slide along walls.
+function moveHorizontal(p,dx,dz){
+ const nextX=p.x+dx;
+ if(!blocked(p,nextX,p.z))p.x=nextX;
+
+ const nextZ=p.z+dz;
+ if(!blocked(p,p.x,nextZ))p.z=nextZ;
+}
+
+// Find a platform directly below the player's feet.
+function findLanding(p,oldY,newY){
+ let landing=0;
+
+ for(const b of colliders){
+  const overlapX=
+   p.x+PLAYER_RADIUS>b.minX&&p.x-PLAYER_RADIUS<b.maxX;
+  const overlapZ=
+   p.z+PLAYER_RADIUS>b.minZ&&p.z-PLAYER_RADIUS<b.maxZ;
+
+  if(!overlapX||!overlapZ)continue;
+
+  const top=b.maxY;
+
+  // Only land on a platform when descending through its top.
+  if(oldY>=top-.04&&newY<=top&&p.vy<=0){
+   landing=Math.max(landing,top);
   }
+ }
 
-  // Outer walls
-  block(0,0,-22.5,45,7,1,0x263b52);
-  block(0,0,22.5,45,7,1,0x263b52);
-  block(-22.5,0,0,1,7,45,0x263b52);
-  block(22.5,0,0,1,7,45,0x263b52);
-
-  // Central structures
-  block(0,0,0,6,4,6,0x277c9e);
-  block(-10,0,-8,5,2.5,4,0x536c80);
-  block(10,0,8,5,2.5,4,0x536c80);
-  block(-11,0,10,4,3,4,0x536c80);
-  block(11,0,-10,4,3,4,0x536c80);
-
-  // Raised platforms
-  block(0,2,-13,9,1,5,0x23718e);
-  block(0,2,13,9,1,5,0x23718e);
-  block(-16,0,0,3,2,9,0x536c80);
-  block(16,0,0,3,2,9,0x536c80);
-
-  // Decorative pillars
-  for(const x of [-18,18]){
-    for(const z of [-18,18]){
-      block(x,0,z,2,5,2,0x2c9bb7);
-    }
-  }
+ return landing;
 }
 
-// ============================================
-// PLAYER MODELS
-// ============================================
-
-function createPlayerMesh(p){
-  if(playerMeshes.has(p.id))return;
-
-  const group=new THREE.Group();
-
-  const mat=new THREE.MeshStandardMaterial({
-    color:p.color,roughness:.65
-  });
-
-  const body=new THREE.Mesh(
-    new THREE.CapsuleGeometry(.38,.85,5,8),mat
-  );
-  body.position.y=.85;
-  body.castShadow=true;
-  group.add(body);
-
-  const head=new THREE.Mesh(
-    new THREE.SphereGeometry(.23,12,10),
-    new THREE.MeshStandardMaterial({color:0xd6e4ed})
-  );
-  head.position.y=1.62;
-  group.add(head);
-
-  const visor=new THREE.Mesh(
-    new THREE.BoxGeometry(.3,.12,.12),
-    new THREE.MeshBasicMaterial({color:0x39e5ff})
-  );
-  visor.position.set(0,1.66,-.19);
-  group.add(visor);
-
-  const gun=new THREE.Mesh(
-    new THREE.BoxGeometry(.15,.16,.55),
-    new THREE.MeshStandardMaterial({color:0x182a3b,metalness:.6})
-  );
-  gun.position.set(.42,1.12,-.25);
-  group.add(gun);
-
-  scene.add(group);
-  playerMeshes.set(p.id,group);
-}
-
-function removeMesh(id){
-  const mesh=playerMeshes.get(id);
-  if(mesh){
-    scene.remove(mesh);
-    playerMeshes.delete(id);
-  }
-}
-
-function applyRoster(roster){
-  for(const info of roster){
-    let p=players.get(info.id);
-    if(!p){
-      p=createPlayer(info.id,info.name);
-      players.set(info.id,p);
-    }
-    p.color=info.color;
-    p.score=info.score;
-    p.kills=info.kills;
-    p.deaths=info.deaths;
-    createPlayerMesh(p);
-  }
-
-  for(const id of [...players.keys()]){
-    if(id!==myId && !roster.some(p=>p.id===id)){
-      players.delete(id);
-      removeMesh(id);
-    }
-  }
-}
-
-function applySnapshot(snapshot){
-  applyRoster(snapshot);
-
-  for(const info of snapshot){
-    let p=players.get(info.id);
-    if(!p)continue;
-
-    p.x=info.x;p.y=info.y;p.z=info.z;
-    p.yaw=info.yaw;
-    p.health=info.health;
-  }
-
-  updateHUD();
-}
-
-// ============================================
-// MOVEMENT AND GAME SIMULATION
-// ============================================
+// ==========================================
+// MOVEMENT AND PHYSICS
+// ==========================================
 
 function getInput(){
-  const forward=keys.KeyW||keys.ArrowUp;
-  const backward=keys.KeyS||keys.ArrowDown;
-  const left=keys.KeyA||keys.ArrowLeft;
-  const right=keys.KeyD||keys.ArrowRight;
-
-  return {
-    forward:!!forward,
-    backward:!!backward,
-    left:!!left,
-    right:!!right,
-    jump:!!keys.Space
-  };
+ return {
+  forward:!!(keys.KeyW||keys.ArrowUp),
+  backward:!!(keys.KeyS||keys.ArrowDown),
+  left:!!(keys.KeyA||keys.ArrowLeft),
+  right:!!(keys.KeyD||keys.ArrowRight),
+  jump:!!keys.Space
+ };
 }
 
 function simulatePlayer(p,dt,input){
-  if(!input)return;
+ if(!input)return;
 
-  let fx=0,fz=0;
+ let fx=0,fz=0;
 
-  if(input.forward){fx-=Math.sin(p.yaw);fz-=Math.cos(p.yaw)}
-  if(input.backward){fx+=Math.sin(p.yaw);fz+=Math.cos(p.yaw)}
-  if(input.left){fx-=Math.cos(p.yaw);fz+=Math.sin(p.yaw)}
-  if(input.right){fx+=Math.cos(p.yaw);fz-=Math.sin(p.yaw)}
+ if(input.forward){fx-=Math.sin(p.yaw);fz-=Math.cos(p.yaw)}
+ if(input.backward){fx+=Math.sin(p.yaw);fz+=Math.cos(p.yaw)}
+ if(input.left){fx-=Math.cos(p.yaw);fz+=Math.sin(p.yaw)}
+ if(input.right){fx+=Math.cos(p.yaw);fz-=Math.sin(p.yaw)}
 
-  const len=Math.hypot(fx,fz);
-  if(len>0){fx/=len;fz/=len}
+ const len=Math.hypot(fx,fz);
+ if(len>0){fx/=len;fz/=len}
 
-  p.vx=fx*MOVE_SPEED;
-  p.vz=fz*MOVE_SPEED;
+ p.vx=fx*SPEED;
+ p.vz=fz*SPEED;
 
-  p.x+=p.vx*dt;
-  p.z+=p.vz*dt;
+ // Horizontal movement and wall collision.
+ moveHorizontal(p,p.vx*dt,p.vz*dt);
 
-  if(input.jump&&p.grounded){
-    p.vy=JUMP_SPEED;
-    p.grounded=false;
-  }
+ // Jump only when grounded.
+ if(input.jump&&p.grounded){
+  p.vy=JUMP;
+  p.grounded=false;
+ }
 
-  p.vy-=GRAVITY*dt;
-  p.y+=p.vy*dt;
+ // Vertical physics.
+ const oldY=p.y;
+ p.vy-=GRAVITY*dt;
+ const nextY=p.y+p.vy*dt;
 
-  if(p.y<0){
-    p.y=0;
-    p.vy=0;
-    p.grounded=true;
-  }
+ const platform=findLanding(p,oldY,nextY);
 
-  // Keep players inside the arena.
-  p.x=Math.max(-20,Math.min(20,p.x));
-  p.z=Math.max(-20,Math.min(20,p.z));
+ if(nextY<=platform){
+  p.y=platform;
+  p.vy=0;
+  p.grounded=true;
+ }else{
+  p.y=nextY;
+  p.grounded=false;
+ }
+
+ // Arena boundary safety.
+ p.x=Math.max(-21+PLAYER_RADIUS,Math.min(21-PLAYER_RADIUS,p.x));
+ p.z=Math.max(-21+PLAYER_RADIUS,Math.min(21-PLAYER_RADIUS,p.z));
+
+ // Recovery if a player somehow falls outside the map.
+ if(p.y < -12)respawn(p);
 }
 
 function updateHost(dt){
-  for(const p of players.values()){
-    if(p.id===myId){
-      p.yaw=yaw;
-      p.pitch=pitch;
-      simulatePlayer(p,dt,getInput());
-    }else{
-      simulatePlayer(p,dt,p.input);
-    }
+ for(const p of players.values()){
+  if(p.id===myId){
+   p.yaw=yaw;
+   p.pitch=pitch;
+   simulatePlayer(p,dt,getInput());
+  }else{
+   simulatePlayer(p,dt,p.input);
   }
+ }
 
-  if(performance.now()-lastNetwork>50){
-    lastNetwork=performance.now();
-
-    broadcast({
-      type:'snapshot',
-      players:[...players.values()].map(p=>({
-        id:p.id,name:p.name,color:p.color,
-        x:p.x,y:p.y,z:p.z,yaw:p.yaw,
-        health:p.health,score:p.score,
-        kills:p.kills,deaths:p.deaths
-      }))
-    });
-  }
+ if(performance.now()-lastNetwork>SNAPSHOT_RATE){
+  lastNetwork=performance.now();
+  broadcast({
+   type:'snapshot',
+   players:[...players.values()].map(p=>({
+    id:p.id,name:p.name,color:p.color,
+    x:p.x,y:p.y,z:p.z,
+    yaw:p.yaw,pitch:p.pitch,
+    health:p.health,score:p.score,
+    kills:p.kills,deaths:p.deaths
+   }))
+  });
+ }
 }
 
 function updateClient(){
-  const conn=connections.get('host');
-  if(!conn||!conn.open)return;
+ const conn=connections.get('host');
+ if(!conn?.open)return;
 
-  if(performance.now()-lastNetwork>33){
-    lastNetwork=performance.now();
-    conn.send({
-      type:'input',
-      yaw,pitch,
-      input:getInput()
-    });
+ if(performance.now()-lastNetwork>33){
+  lastNetwork=performance.now();
+  conn.send({
+   type:'input',yaw,pitch,input:getInput()
+  });
+ }
+}
+
+// ==========================================
+// PLAYER MODELS
+// ==========================================
+
+function createPlayerMesh(p){
+ if(meshes.has(p.id))return;
+
+ const group=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.38,.85,5,8),
+  new THREE.MeshStandardMaterial({color:p.color})
+ );
+ body.position.y=.85;
+ body.castShadow=true;
+ group.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.23,12,10),
+  new THREE.MeshStandardMaterial({color:0xd6e4ed})
+ );
+ head.position.y=1.62;
+ group.add(head);
+
+ const visor=new THREE.Mesh(
+  new THREE.BoxGeometry(.3,.12,.12),
+  new THREE.MeshBasicMaterial({color:0x39e5ff})
+ );
+ visor.position.set(0,1.66,-.19);
+ group.add(visor);
+
+ const gun=new THREE.Mesh(
+  new THREE.BoxGeometry(.15,.16,.55),
+  new THREE.MeshStandardMaterial({color:0x182a3b,metalness:.6})
+ );
+ gun.position.set(.42,1.12,-.25);
+ group.add(gun);
+
+ scene.add(group);
+ meshes.set(p.id,group);
+}
+
+function removeMesh(id){
+ const m=meshes.get(id);
+ if(m){
+  scene.remove(m);
+  meshes.delete(id);
+ }
+}
+
+function applyRoster(list){
+ for(const info of list){
+  let p=players.get(info.id);
+  if(!p){
+   p=newPlayer(info.id,info.name);
+   players.set(info.id,p);
   }
+
+  p.name=info.name;
+  p.color=info.color;
+  p.score=info.score;
+  p.kills=info.kills;
+  p.deaths=info.deaths;
+
+  if(scene)createPlayerMesh(p);
+ }
+
+ for(const id of [...players.keys()]){
+  if(!list.some(v=>v.id===id)){
+   players.delete(id);
+   removeMesh(id);
+  }
+ }
+}
+
+function applySnapshot(list){
+ if(!list)return;
+ applyRoster(list);
+
+ for(const info of list){
+  const p=players.get(info.id);
+  if(!p)continue;
+
+  // Snapshot updates positions from the host.
+  p.x=info.x;p.y=info.y;p.z=info.z;
+  p.yaw=info.yaw;p.pitch=info.pitch;
+  p.health=info.health;
+ }
 }
 
 function updateCamera(){
-  const p=players.get(myId);
-  if(!p)return;
+ const p=players.get(myId);
+ if(!p)return;
 
-  camera.position.set(p.x,p.y+1.55,p.z);
-  camera.rotation.order='YXZ';
-  camera.rotation.y=yaw;
-  camera.rotation.x=pitch;
+ camera.position.set(p.x,p.y+1.55,p.z);
+ camera.rotation.order='YXZ';
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
 }
 
 function updateMeshes(){
-  for(const p of players.values()){
-    if(!playerMeshes.has(p.id))createPlayerMesh(p);
-    const mesh=playerMeshes.get(p.id);
+ for(const p of players.values()){
+  if(!meshes.has(p.id))createPlayerMesh(p);
+  const m=meshes.get(p.id);
+  if(p.id===myId)continue;
 
-    if(p.id===myId)continue;
-
-    mesh.position.set(p.x,p.y,p.z);
-    mesh.rotation.y=p.yaw;
-  }
+  m.position.set(p.x,p.y,p.z);
+  m.rotation.y=p.yaw;
+ }
 }
 
-// ============================================
-// SHOOTING AND SCORING
-// ============================================
+// ==========================================
+// SHOOTING
+// ==========================================
 
 function shoot(){
-  const now=performance.now();
-  if(now-lastShot<FIRE_DELAY)return;
-  lastShot=now;
+ const now=performance.now();
+ if(now-lastShot<FIRE_DELAY)return;
+ lastShot=now;
 
-  const p=players.get(myId);
-  if(!p)return;
+ const p=players.get(myId);
+ if(!p)return;
 
-  const conn=connections.get('host');
-
-  if(isHost){
-    processShot(p,yaw,pitch);
-  }else if(conn&&conn.open){
-    conn.send({type:'shoot',yaw,pitch});
-  }
+ if(isHost)processShot(p,yaw,pitch);
+ else connections.get('host')?.send({type:'shoot',yaw,pitch});
 }
 
-function processShot(shooter,shotYaw,shotPitch){
-  const dx=-Math.sin(shotYaw)*Math.cos(shotPitch);
-  const dy=Math.sin(shotPitch);
-  const dz=-Math.cos(shotYaw)*Math.cos(shotPitch);
+function processShot(shooter,sy,sp){
+ const dx=-Math.sin(sy)*Math.cos(sp);
+ const dy=Math.sin(sp);
+ const dz=-Math.cos(sy)*Math.cos(sp);
 
-  const origin={
-    x:shooter.x,y:shooter.y+1.5,z:shooter.z
-  };
+ const origin={x:shooter.x,y:shooter.y+1.5,z:shooter.z};
 
-  let target=null;
-  let bestDistance=45;
+ let target=null,best=45;
 
-  for(const p of players.values()){
-    if(p.id===shooter.id||p.health<=0)continue;
+ for(const p of players.values()){
+  if(p.id===shooter.id)continue;
 
-    const tx=p.x-origin.x;
-    const ty=p.y+1.0-origin.y;
-    const tz=p.z-origin.z;
+  const tx=p.x-origin.x;
+  const ty=p.y+1-origin.y;
+  const tz=p.z-origin.z;
+  const distance=Math.hypot(tx,ty,tz);
 
-    const distance=Math.sqrt(tx*tx+ty*ty+tz*tz);
-    if(distance>45)continue;
+  if(distance<.01||distance>best)continue;
 
-    const dot=(tx*dx+ty*dy+tz*dz)/distance;
-
-    if(dot>.985 && distance<bestDistance){
-      bestDistance=distance;
-      target=p;
-    }
+  const dot=(tx*dx+ty*dy+tz*dz)/distance;
+  if(dot>.985){
+   target=p;
+   best=distance;
   }
+ }
 
-  if(target){
-    target.health-=34;
+ if(target){
+  target.health-=34;
 
-    if(target.health<=0){
-      target.health=MAX_HEALTH;
-      target.x=(Math.random()-.5)*24;
-      target.z=(Math.random()-.5)*24;
-      target.y=0;
-      target.deaths++;
-      shooter.kills++;
-      shooter.score+=100;
-      broadcast({
-        type:'notice',
-        text:shooter.name+' eliminated '+target.name+'!'
-      });
-    }
+  if(target.health<=0){
+   target.deaths++;
+   shooter.kills++;
+   shooter.score+=100;
+   respawn(target);
+
+   broadcast({
+    type:'notice',
+    text:shooter.name+' eliminated '+target.name+'!'
+   });
   }
+ }
 
-  const direction={x:dx,y:dy,z:dz};
-  showTracer(origin,direction);
+ const direction={x:dx,y:dy,z:dz};
+ showTracer(origin,direction);
+ broadcast({type:'shot',origin,direction});
+ broadcast({type:'roster',players:roster()});
+}
 
-  broadcast({type:'shot',origin,direction});
-  broadcast({type:'roster',players:getRoster()});
+function respawn(p){
+ p.health=100;
+ p.vy=0;
+ p.grounded=true;
+
+ // Choose a spawn that isn't inside an obstacle.
+ const spots=[
+  [-15,-15],[15,15],[-15,15],[15,-15],
+  [0,-19],[0,19],[-19,0],[19,0]
+ ];
+
+ for(let i=0;i<spots.length;i++){
+  const s=spots[Math.floor(Math.random()*spots.length)];
+  if(!blocked(p,s[0],s[1])){
+   p.x=s[0];p.z=s[1];p.y=0;
+   return;
+  }
+ }
+
+ p.x=0;p.z=-19;p.y=0;
 }
 
 function showTracer(origin,direction){
-  const start=new THREE.Vector3(origin.x,origin.y,origin.z);
-  const end=start.clone().add(
-    new THREE.Vector3(direction.x,direction.y,direction.z).multiplyScalar(20)
-  );
+ const a=new THREE.Vector3(origin.x,origin.y,origin.z);
+ const b=a.clone().add(
+  new THREE.Vector3(direction.x,direction.y,direction.z).multiplyScalar(20)
+ );
 
-  const geometry=new THREE.BufferGeometry().setFromPoints([start,end]);
-  const material=new THREE.LineBasicMaterial({
-    color:0x55eaff,transparent:true,opacity:.9
-  });
-
-  const line=new THREE.Line(geometry,material);
-  scene.add(line);
-  tracers.push({line,life:.12});
+ const geometry=new THREE.BufferGeometry().setFromPoints([a,b]);
+ const material=new THREE.LineBasicMaterial({color:0x55eaff,transparent:true,opacity:.9});
+ const line=new THREE.Line(geometry,material);
+ scene.add(line);
+ tracers.push({line,life:.12});
 }
 
 function updateTracers(dt){
-  for(let i=tracers.length-1;i>=0;i--){
-    const t=tracers[i];
-    t.life-=dt;
-    t.line.material.opacity=Math.max(0,t.life/.12);
+ for(let i=tracers.length-1;i>=0;i--){
+  const t=tracers[i];
+  t.life-=dt;
+  t.line.material.opacity=Math.max(0,t.life/.12);
 
-    if(t.life<=0){
-      scene.remove(t.line);
-      t.line.geometry.dispose();
-      t.line.material.dispose();
-      tracers.splice(i,1);
-    }
+  if(t.life<=0){
+   scene.remove(t.line);
+   t.line.geometry.dispose();
+   t.line.material.dispose();
+   tracers.splice(i,1);
   }
+ }
 }
 
-// ============================================
-// USER INTERFACE
-// ============================================
+// ==========================================
+// HUD
+// ==========================================
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
 
 function updateHUD(){
-  const p=players.get(myId);
-  if(p)$('health').textContent='HEALTH: '+Math.ceil(p.health);
+ const p=players.get(myId);
+ if(p)$('health').textContent='HEALTH: '+Math.ceil(p.health);
 
-  const sorted=[...players.values()].sort((a,b)=>b.score-a.score);
+ const sorted=[...players.values()].sort((a,b)=>b.score-a.score);
 
-  $('scoreList').innerHTML=sorted.map((p,i)=>
-    `<div style="padding:4px 0;color:${p.id===myId?'#58e4ff':'white'}">
-    ${i+1}. ${escapeHTML(p.name)} — ${p.score}</div>`
-  ).join('')||'Waiting for players...';
+ $('scoreList').innerHTML=sorted.map((p,i)=>
+  `<div style="padding:4px 0;color:${p.id===myId?'#58e4ff':'white'}">
+   ${i+1}. ${escapeHTML(p.name)} — ${p.score}</div>`
+ ).join('')||'Waiting for players...';
 
-  updatePlayerCount();
+ updateCount();
 }
 
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  })[c]);
-}
+// ==========================================
+// EXIT AND MAIN LOOP
+// ==========================================
 
 $('exit').onclick=()=>{
-  document.exitPointerLock?.();
-  location.reload();
+ document.exitPointerLock?.();
+ location.reload();
 };
 
-// ============================================
-// MAIN LOOP
-// ============================================
-
 function animate(){
-  if(!gameStarted)return;
-  requestAnimationFrame(animate);
+ if(!gameStarted)return;
+ requestAnimationFrame(animate);
 
-  const dt=Math.min(clock.getDelta(),.04);
+ const dt=Math.min(clock.getDelta(),.04);
 
-  if(isHost)updateHost(dt);
-  else updateClient();
+ if(isHost)updateHost(dt);
+ else updateClient();
 
-  updateCamera();
-  updateMeshes();
-  updateTracers(dt);
-  updateHUD();
+ updateCamera();
+ updateMeshes();
+ updateTracers(dt);
+ updateHUD();
 
-  renderer.render(scene,camera);
+ renderer.render(scene,camera);
 }
-
 </script>
 </body>
 </html>
